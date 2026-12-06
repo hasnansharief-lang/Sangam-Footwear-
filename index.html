@@ -1009,58 +1009,60 @@ service cloud.firestore {
       }
     };
 
-    async function verifyWhitelistAndEnterApp(email, isDemo) {
-      try {
-        // Fetch staff whitelist from Firestore
-        const staffSnap = await getDocs(collection(db, 'authorized_users'));
-        const cloudStaff = [];
-        staffSnap.forEach(d => cloudStaff.push({ email: d.id.toLowerCase(), ...d.data() }));
+   async function verifyWhitelistAndEnterApp(email, isDemo) {
+  try {
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    if (!normalizedEmail) {
+      await signOut(auth);
+      showAccessDenied('Access Denied: No email address found on sign-in.');
+      return;
+    }
 
-        // Bootstrap first owner if Firestore authorized_users collection is completely empty
-        if (cloudStaff.length === 0) {
-          const bootstrapOwner = { email, name: 'Shop Owner', role: 'Admin' };
-          await setDoc(doc(db, 'authorized_users', email), bootstrapOwner);
-          cloudStaff.push(bootstrapOwner);
-          showToast('First login registered as Owner (Admin)!', 'success');
-        }
+    const userRef = doc(db, 'authorized_users', normalizedEmail);
+    const userSnap = await getDoc(userRef);
 
-        const staffRecord = cloudStaff.find(s => s.email === email);
-        if (!staffRecord) {
-          await signOut(auth);
-          showAccessDenied(`Access Denied: "${email}" is not on the Sangam Footwear corporate whitelist.`);
-          return;
-        }
-
-        currentUser = {
-          email: staffRecord.email,
-          name: staffRecord.name || email.split('@')[0],
-          role: staffRecord.role === 'Admin' ? 'Admin' : 'Cashier',
-          isDemo: false
+    // Bootstrap first owner ONLY if authorized_users has no documents yet
+    if (!userSnap.exists()) {
+      const existingSnap = await getDocs(collection(db, 'authorized_users'));
+      if (existingSnap.empty) {
+        const bootstrapOwner = {
+          email: normalizedEmail,
+          name: 'Shop Owner',
+          role: 'admin'
         };
-
-        startCloudRealtimeListeners();
-        enterWorkspaceUI();
-      } catch (err) {
-        console.error('Whitelist verification error:', err);
-        showAccessDenied('Permission error verifying staff whitelist. Check Firestore Security Rules.');
+        await setDoc(userRef, bootstrapOwner);
+        showToast('First login registered as Owner (Admin)!', 'success');
+      } else {
+        await signOut(auth);
+        showAccessDenied(`Access Denied: "${normalizedEmail}" is not on the Sangam Footwear corporate whitelist.`);
+        return;
       }
     }
 
-    window.enterDemoCorporateMode = function(role, emailOverride = null, nameOverride = null) {
-      const defaultObj = role === 'Admin'
-        ? { email: 'owner@sangamfootwear.in', name: 'Sangam Owner', role: 'Admin' }
-        : { email: 'counter1@sangamfootwear.in', name: 'Billing Counter 1', role: 'Cashier' };
+    const refreshedSnap = await getDoc(userRef);
+    const staffRecord = refreshedSnap.exists() ? refreshedSnap.data() : null;
+    const rawRole = (staffRecord?.role || '').trim().toLowerCase();
 
-      currentUser = {
-        email: emailOverride || defaultObj.email,
-        name: nameOverride || defaultObj.name,
-        role: role,
-        isDemo: true
-      };
+    if (rawRole !== 'admin' && rawRole !== 'cashier') {
+      await signOut(auth);
+      showAccessDenied(`Access Denied: Invalid role for "${normalizedEmail}".`);
+      return;
+    }
 
-      enterWorkspaceUI();
-      showToast(`Signed in as ${currentUser.name} (${role})`, 'success');
+    currentUser = {
+      email: normalizedEmail,
+      name: staffRecord.name || normalizedEmail.split('@')[0],
+      role: rawRole === 'admin' ? 'Admin' : 'Cashier',
+      isDemo: false
     };
+
+    startCloudRealtimeListeners();
+    enterWorkspaceUI();
+  } catch (err) {
+    console.error('Whitelist verification error:', err);
+    showAccessDenied('Permission error verifying staff whitelist. Check Firestore Security Rules.');
+  }
+}
 
     window.handleLogout = async function() {
       if (unsubInventory) { unsubInventory(); unsubInventory = null; }
