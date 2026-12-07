@@ -9,7 +9,7 @@
   <!-- Google Fonts: Inter & JetBrains Mono for authentic thermal receipt alignment -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -18,12 +18,14 @@
       theme: {
         extend: {
           colors: {
-            cream: '#FAF8F5',
-            sage: {
-              DEFAULT: '#4A7C59',
-              dark: '#3A6347',
-              light: '#EBF3EE'
+            brand: {
+              DEFAULT: '#DC2626',
+              dark: '#B91C1C',
+              darker: '#991B1B',
+              light: '#FEF2F2',
+              soft: '#FEE2E2'
             },
+            surface: '#FFFDFD',
             slateink: '#1E293B'
           },
           fontFamily: {
@@ -37,7 +39,7 @@
 
   <style>
     body {
-      background-color: #FAF8F5;
+      background-color: #FFFDFD;
       color: #1E293B;
       font-family: 'Inter', sans-serif;
     }
@@ -47,9 +49,9 @@
       font-family: 'JetBrains Mono', 'Courier New', monospace;
       background: #FFFFFF;
       color: #000000;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
-      border-top: 4px solid #4A7C59;
-      transition: width 0.25s ease;
+      box-shadow: 0 12px 28px -6px rgba(220, 38, 38, 0.10), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+      border-top: 4px solid #DC2626;
+      transition: width 0.25s ease, transform 0.2s ease;
     }
 
     .receipt-58mm {
@@ -80,14 +82,14 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F1EFEA;
+      background: #FFF5F5;
     }
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #FECACA;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: #DC2626;
     }
 
     /* Dedicated Thermal Printer CSS */
@@ -104,7 +106,7 @@
       }
 
       /* Hide entire app UI */
-      #app-shell, #toast-container, #settings-modal, #confirm-modal {
+      #app-shell, #toast-container, #settings-modal, #confirm-modal, #auth-gate {
         display: none !important;
       }
 
@@ -137,137 +139,122 @@
   <div id="print-area" class="hidden"></div>
 
   <!-- ========================================================= -->
-  <!-- CORPORATE LOGIN & ACCESS GATE SCREEN                      -->
+  <!-- LOGIN & ACCESS GATE SCREEN                                -->
   <!-- ========================================================= -->
-  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 bg-cream">
-    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 max-w-md w-full p-6 sm:p-8">
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-50 via-white to-rose-50">
+    <div class="bg-white rounded-3xl shadow-xl shadow-red-900/5 border border-red-100 max-w-md w-full p-6 sm:p-8">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-sage text-white flex items-center justify-center text-2xl shadow-sm mb-3">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-brand-darker text-white flex items-center justify-center text-2xl shadow-md shadow-red-600/20 mb-3">
           <i class="fa-solid fa-shoe-prints"></i>
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sangam Footwear</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Sangam Footwear</h1>
         <p class="text-xs text-slate-500 mt-1">Huliyar Road, Banavara - 573112</p>
-        <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-light text-sage text-xs font-semibold border border-sage/20">
+        <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-light text-brand text-xs font-semibold border border-red-200">
           <i class="fa-solid fa-shield-halved"></i>
-          <span>Authorized Corporate Staff Portal</span>
+          <span>Staff &amp; Billing Portal</span>
         </div>
       </div>
 
-      <!-- Access Denied Banner (Shown if logged-in email is not on whitelist) -->
-      <div id="auth-denied-box" class="hidden mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+      <!-- Access Denied Banner -->
+      <div id="auth-denied-box" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">
         <div class="font-bold flex items-center gap-1.5 mb-1">
           <i class="fa-solid fa-ban"></i> Access Denied — Unauthorized Account
         </div>
         <p id="auth-denied-msg">Your email is not listed in the Sangam Footwear authorized staff whitelist. Contact the Owner/Admin to grant access.</p>
       </div>
 
-      <!-- Email / Password Corporate Login Form -->
+      <!-- Email / Password Login Form -->
       <form id="corporate-login-form" onsubmit="handleCorporateLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Corporate Staff Email</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Staff Email</label>
           <div class="relative">
-            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="email" id="login-email" required placeholder="staff@sangamfootwear.in" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-red-400 text-xs"></i>
+            <input type="email" id="login-email" required placeholder="owner@sangamfootwear.in" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-red-100 bg-red-50/30 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition-all">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
           <div class="relative">
-            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-red-400 text-xs"></i>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-red-100 bg-red-50/30 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition-all">
           </div>
         </div>
 
-        <button type="submit" id="login-submit-btn" class="w-full py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+        <button type="submit" id="login-submit-btn" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-sm shadow-sm shadow-red-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
           <i class="fa-solid fa-right-to-bracket"></i>
           <span>Sign In to Workspace</span>
         </button>
       </form>
 
-      <!-- Optional Google Corporate Sign-In -->
+      <!-- Google Sign-In -->
       <div class="mt-3">
-        <button type="button" onclick="handleGoogleCorporateLogin()" class="w-full py-2.5 rounded-xl border border-stone-300 hover:bg-stone-50 text-slate-700 font-semibold text-sm transition-colors flex items-center justify-center gap-2">
-          <i class="fa-brands fa-google text-rose-500"></i>
-          <span>Continue with Authorized Google Account</span>
+        <button type="button" onclick="handleGoogleCorporateLogin()" class="w-full py-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-slate-800 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-brands fa-google text-brand"></i>
+          <span>Continue with Google</span>
         </button>
       </div>
 
-      <!-- Instant Demo Corporate Preview Mode (Admin or Cashier) -->
-      <div class="mt-6 pt-5 border-t border-stone-200">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2.5">
-          Instant Corporate Preview Mode (No Setup Needed)
+      <!-- Cashier Bill-Only Quick Option (No Login Required) -->
+      <div class="mt-6 pt-5 border-t border-red-100">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-red-500 text-center mb-2.5">
+          Quick Counter Access
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="enterDemoCorporateMode('Admin')" class="py-2 px-3 rounded-xl bg-stone-100 hover:bg-sage-light text-slate-800 hover:text-sage border border-stone-200 text-xs font-semibold transition-colors flex flex-col items-center">
-            <span>Preview as Owner</span>
-            <span class="text-[10px] font-normal text-slate-500">Admin (Full CRUD + Staff)</span>
-          </button>
-          <button type="button" onclick="enterDemoCorporateMode('Cashier')" class="py-2 px-3 rounded-xl bg-stone-100 hover:bg-sage-light text-slate-800 hover:text-sage border border-stone-200 text-xs font-semibold transition-colors flex flex-col items-center">
-            <span>Preview as Cashier</span>
-            <span class="text-[10px] font-normal text-slate-500">POS Billing + Read-Only</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Free Hosting & Cloud Setup Trigger -->
-      <div class="mt-4 text-center">
-        <button type="button" onclick="openHostingGuideModal()" class="text-xs font-semibold text-sage hover:underline inline-flex items-center gap-1.5">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
-          <span>Connect Free Cloud Database & Hosting Guide</span>
+        <button type="button" onclick="enterCashierBillOnlyMode()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-red-50 to-rose-50 hover:from-brand hover:to-brand-dark text-brand hover:text-white border border-red-200 hover:border-brand text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-2xs cursor-pointer">
+          <i class="fa-solid fa-receipt text-sm"></i>
+          <span>Cashier — Select Items &amp; Print Bills</span>
         </button>
+        <p class="text-[11px] text-slate-400 text-center mt-2">
+          Direct counter billing &amp; thermal slip printing only.
+        </p>
       </div>
     </div>
   </div>
 
-  <!-- Main Application Shell (Hidden until authenticated) -->
+  <!-- Main Application Shell (Hidden until active) -->
   <div id="app-shell" class="hidden flex-1 flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 py-4">
 
     <!-- Top Header & Navigation -->
-    <header class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <header class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-sage text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand to-brand-darker text-white flex items-center justify-center text-xl shadow-sm shadow-red-600/20 shrink-0">
           <i class="fa-solid fa-shoe-prints"></i>
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900">Sangam Footwear</h1>
-            <span id="header-mode-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage border border-sage/20">Inventory-Only Cloud</span>
-            <span id="header-role-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-white">Admin</span>
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Sangam Footwear</h1>
+            <span id="header-mode-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-light text-brand border border-red-200">Cloud Synced</span>
+            <span id="header-role-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand text-white">Admin</span>
           </div>
           <p class="text-xs text-slate-500">
-            Huliyar Road, Banavara - 573112 &bull; GSTIN: <span id="header-gstin" class="font-mono font-medium text-slate-700">29AABCS1234F1Z5</span>
-            &bull; Signed in as <span id="header-user-email" class="font-medium text-slate-700">owner@sangam.in</span>
+            Huliyar Road, Banavara - 573112 &bull; GSTIN: <span id="header-gstin" class="font-mono font-semibold text-slate-700">29AABCS1234F1Z5</span>
+            <span id="header-user-wrap"> &bull; <span id="header-user-email" class="font-medium text-slate-700"></span></span>
           </p>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="flex flex-wrap items-center gap-2">
-        <button onclick="switchTab('pos')" id="tab-btn-pos" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-sage text-white shadow-sm">
+      <nav id="main-nav-tabs" class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('pos')" id="tab-btn-pos" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-brand text-white shadow-sm cursor-pointer">
           <i class="fa-solid fa-cash-register"></i>
           <span>Billing Counter</span>
         </button>
-        <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-slate-700 hover:bg-stone-200/70">
-          <i class="fa-solid fa-boxes-stacked"></i>
+        <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="full-session-only tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-red-50/70 text-slate-700 hover:bg-red-100/70 cursor-pointer">
+          <i class="fa-solid fa-boxes-stacked text-brand"></i>
           <span>Inventory</span>
-          <span id="nav-inv-count" class="text-xs px-1.5 py-0.2 rounded-full bg-white text-slate-700 border border-stone-200">0</span>
+          <span id="nav-inv-count" class="text-xs px-1.5 py-0.2 rounded-full bg-white text-brand font-bold border border-red-200">0</span>
         </button>
-        <button onclick="switchTab('staff')" id="tab-btn-staff" class="admin-only tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-slate-700 hover:bg-stone-200/70">
-          <i class="fa-solid fa-user-shield"></i>
+        <button onclick="switchTab('staff')" id="tab-btn-staff" class="admin-only full-session-only tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-red-50/70 text-slate-700 hover:bg-red-100/70 cursor-pointer">
+          <i class="fa-solid fa-user-shield text-brand"></i>
           <span>Staff Access</span>
-          <span id="nav-staff-count" class="text-xs px-1.5 py-0.2 rounded-full bg-white text-slate-700 border border-stone-200">0</span>
+          <span id="nav-staff-count" class="text-xs px-1.5 py-0.2 rounded-full bg-white text-brand font-bold border border-red-200">0</span>
         </button>
-        <button onclick="openHostingGuideModal()" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-all" title="Free Hosting & Cloud Setup">
-          <i class="fa-solid fa-cloud"></i>
-          <span class="hidden sm:inline">Free Hosting Setup</span>
+        <button onclick="openSettingsModal()" id="btn-open-settings" class="admin-only full-session-only flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-red-50/70 text-slate-700 hover:bg-red-100/70 transition-all cursor-pointer" title="Shop & Printer Settings">
+          <i class="fa-solid fa-gear text-brand"></i>
         </button>
-        <button onclick="openSettingsModal()" id="btn-open-settings" class="admin-only flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-100 text-slate-700 hover:bg-stone-200/70 transition-all" title="Shop & Printer Settings">
-          <i class="fa-solid fa-gear"></i>
-        </button>
-        <button onclick="handleLogout()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/70 transition-all" title="Sign Out">
+        <button onclick="handleLogout()" id="btn-header-logout" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-red-50 text-brand hover:bg-brand hover:text-white border border-red-200 transition-all cursor-pointer" title="Exit to Login">
           <i class="fa-solid fa-right-from-bracket"></i>
-          <span class="hidden sm:inline">Sign Out</span>
+          <span id="logout-btn-label" class="hidden sm:inline">Sign Out</span>
         </button>
       </nav>
     </header>
@@ -281,44 +268,44 @@
       <div class="lg:col-span-7 flex flex-col gap-5">
 
         <!-- Quick Item Lookup Card -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
+        <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 sm:p-5">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-barcode text-sage"></i>
-              Add Footwear to Bill
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-barcode text-brand"></i>
+              Select &amp; Add Footwear to Bill
             </h2>
-            <span class="text-xs text-slate-500">Search by Article No. or Brand</span>
+            <span class="text-xs text-slate-500">Article No. or Brand</span>
           </div>
 
           <div class="relative">
             <div class="flex flex-col sm:flex-row gap-2">
               <div class="relative flex-1">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-red-400 text-sm"></i>
                 <input
                   type="text"
                   id="pos-search-input"
-                  placeholder="Type Article No. (e.g. ART-101) or Brand (e.g. Bata)..."
+                  placeholder="Type Article No. (e.g. BT-101) or Brand (e.g. Bata)..."
                   autocomplete="off"
                   oninput="handlePosSearch(this.value)"
                   onfocus="handlePosSearch(this.value)"
-                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm"
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-red-100 bg-red-50/20 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm transition-all"
                 >
               </div>
-              <button onclick="addFirstSearchResult()" class="px-4 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shrink-0">
+              <button type="button" onclick="addFirstSearchResult()" class="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-sm shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
                 <i class="fa-solid fa-plus"></i>
                 <span>Add Item</span>
               </button>
             </div>
 
             <!-- Search Autocomplete Dropdown -->
-            <div id="pos-search-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl shadow-xl border border-stone-200 max-h-64 overflow-y-auto z-30 divide-y divide-stone-100">
+            <div id="pos-search-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl shadow-xl border border-red-100 max-h-64 overflow-y-auto z-30 divide-y divide-red-50">
               <!-- Populated dynamically -->
             </div>
           </div>
 
           <!-- Quick Pick Chips for Fast One-Tap Billing -->
-          <div class="mt-3 pt-3 border-t border-stone-100">
-            <div class="text-xs font-medium text-slate-500 mb-2">Quick Tap Articles:</div>
+          <div class="mt-3 pt-3 border-t border-red-50">
+            <div class="text-xs font-semibold text-slate-500 mb-2">Quick Select Items:</div>
             <div id="pos-quick-chips" class="flex flex-wrap gap-1.5">
               <!-- Populated dynamically -->
             </div>
@@ -326,20 +313,20 @@
         </section>
 
         <!-- Bill Metadata & Cart Table Card -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
+        <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 sm:p-5">
           <!-- Customer & Date Inputs -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 mb-4 border-b border-stone-100">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 mb-4 border-b border-red-50">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Bill No.</label>
-              <input type="text" id="pos-bill-no" readonly class="w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 font-mono text-sm font-bold text-slate-700 cursor-not-allowed">
+              <input type="text" id="pos-bill-no" readonly class="w-full px-3 py-2 rounded-xl bg-red-50/50 border border-red-100 font-mono text-sm font-bold text-brand cursor-not-allowed">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Bill Date</label>
-              <input type="date" id="pos-bill-date" onchange="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+              <input type="date" id="pos-bill-date" onchange="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Mobile (Opt.)</label>
-              <input type="tel" id="pos-cust-mobile" placeholder="e.g. 9845012345" maxlength="15" oninput="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+              <input type="tel" id="pos-cust-mobile" placeholder="e.g. 9845012345" maxlength="15" oninput="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
             </div>
           </div>
 
@@ -347,15 +334,15 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-stone-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  <th class="py-2.5 pr-2">Brand & Article</th>
+                <tr class="border-b border-red-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-2.5 pr-2">Brand &amp; Article</th>
                   <th class="py-2.5 px-2 text-center w-28">Qty</th>
                   <th class="py-2.5 px-2 text-right w-28">Price (₹)</th>
                   <th class="py-2.5 pl-2 text-right w-24">Total</th>
                   <th class="py-2.5 pl-2 text-center w-10"></th>
                 </tr>
               </thead>
-              <tbody id="pos-cart-body" class="divide-y divide-stone-100 text-sm">
+              <tbody id="pos-cart-body" class="divide-y divide-red-50 text-sm">
                 <!-- Cart rows rendered here -->
               </tbody>
             </table>
@@ -363,30 +350,30 @@
 
           <!-- Empty Cart State -->
           <div id="pos-empty-cart" class="py-10 text-center text-slate-400">
-            <i class="fa-solid fa-basket-shopping text-3xl mb-2 text-stone-300"></i>
-            <p class="text-sm font-medium text-slate-500">No items in current bill</p>
+            <i class="fa-solid fa-basket-shopping text-3xl mb-2 text-red-200"></i>
+            <p class="text-sm font-semibold text-slate-600">No items in current bill</p>
             <p class="text-xs mt-0.5">Search an Article Number above or tap a quick item chip to begin.</p>
           </div>
 
           <!-- Cart Totals & Action Buttons -->
-          <div class="mt-4 pt-4 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="mt-4 pt-4 border-t border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="text-xs text-slate-500">Total Pairs / Qty: <span id="pos-total-qty" class="font-bold text-slate-800">0</span></div>
-              <div class="text-xl font-bold text-slate-900 mt-0.5">
-                Cumulative Total: <span class="text-sage">₹<span id="pos-grand-total">0.00</span></span>
+              <div class="text-xl font-extrabold text-slate-900 mt-0.5">
+                Cumulative Total: <span class="text-brand">₹<span id="pos-grand-total">0.00</span></span>
               </div>
-              <div class="text-[11px] text-emerald-700 font-medium flex items-center gap-1 mt-0.5">
-                <i class="fa-solid fa-leaf"></i> Inc. all GST &bull; Ephemeral Slip (No Sales Stored in DB)
+              <div class="text-[11px] text-brand font-medium flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-shield-check"></i> Inc. all GST &bull; Direct Thermal Print (No Sales Stored)
               </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="clearCart()" class="px-3.5 py-2.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-slate-700 font-medium text-sm transition-colors">
+              <button type="button" onclick="clearCart()" class="px-3.5 py-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-slate-700 font-semibold text-sm transition-colors cursor-pointer">
                 Clear Bill
               </button>
-              <button onclick="finalizeAndPrintBill()" class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-2">
+              <button type="button" onclick="finalizeAndPrintBill()" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-sm shadow-sm shadow-red-600/20 transition-all flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-print"></i>
-                <span>Finalize & Print Slip</span>
+                <span>Print Bill</span>
               </button>
             </div>
           </div>
@@ -394,17 +381,17 @@
       </div>
 
       <!-- Right Column: Live Thermal Bill Slip Preview (5 cols on lg) -->
-      <div class="lg:col-span-5 flex flex-col items-center bg-stone-200/60 rounded-2xl border border-stone-200 p-4 sm:p-5">
+      <div class="lg:col-span-5 flex flex-col items-center bg-gradient-to-b from-red-50/80 to-rose-50/50 rounded-2xl border border-red-100 p-4 sm:p-5">
         <div class="w-full flex items-center justify-between mb-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-            <i class="fa-solid fa-receipt text-sage"></i>
-            Live Thermal Slip Preview
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-receipt text-brand"></i>
+            Live Thermal Bill Preview
           </span>
 
           <!-- Paper Width Toggle (58mm vs 80mm) -->
-          <div class="inline-flex rounded-lg bg-white p-0.5 border border-stone-300 text-xs font-semibold">
-            <button onclick="setPaperWidth('58mm')" id="btn-paper-58" class="px-2.5 py-1 rounded-md transition-colors bg-sage text-white">58mm</button>
-            <button onclick="setPaperWidth('80mm')" id="btn-paper-80" class="px-2.5 py-1 rounded-md transition-colors text-slate-600 hover:text-slate-900">80mm</button>
+          <div class="inline-flex rounded-lg bg-white p-0.5 border border-red-200 text-xs font-semibold">
+            <button type="button" onclick="setPaperWidth('58mm')" id="btn-paper-58" class="px-2.5 py-1 rounded-md transition-colors bg-brand text-white cursor-pointer">58mm</button>
+            <button type="button" onclick="setPaperWidth('80mm')" id="btn-paper-80" class="px-2.5 py-1 rounded-md transition-colors text-slate-600 hover:text-brand cursor-pointer">80mm</button>
           </div>
         </div>
 
@@ -416,7 +403,7 @@
         </div>
 
         <p class="text-[11px] text-slate-500 text-center mt-3">
-          Compatible with standard USB/Bluetooth 58mm & 80mm thermal receipt printers.
+          Compatible with standard 58mm &amp; 80mm thermal receipt printers.
         </p>
       </div>
     </main>
@@ -427,26 +414,26 @@
     <main id="view-inventory" class="hidden flex-col gap-5">
 
       <!-- Cashier Read-Only Notice Banner -->
-      <div id="cashier-inv-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div id="cashier-inv-banner" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-red-100 text-brand flex items-center justify-center shrink-0">
             <i class="fa-solid fa-eye"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-amber-900">Cashier View-Only Mode</h3>
-            <p class="text-xs text-amber-800">You can search footwear stock and add items to the billing counter. Only an <strong>Admin</strong> can add, edit, or delete inventory articles.</p>
+            <h3 class="text-sm font-bold text-slate-900">View-Only Stock Access</h3>
+            <p class="text-xs text-slate-600">You can browse footwear stock and add items to the billing counter. Only an <strong>Admin</strong> can add, edit, or delete inventory articles.</p>
           </div>
         </div>
       </div>
 
       <!-- Add / Edit Footwear Item Form Card (Admin Only) -->
-      <section id="admin-inv-crud-card" class="admin-only bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
+      <section id="admin-inv-crud-card" class="admin-only bg-white rounded-2xl shadow-sm border border-red-100 p-4 sm:p-5">
         <div class="flex items-center justify-between mb-4">
-          <h2 id="inv-form-title" class="text-base font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-circle-plus text-sage"></i>
+          <h2 id="inv-form-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-brand"></i>
             Add New Footwear Stock
           </h2>
-          <button id="inv-cancel-edit-btn" onclick="resetInventoryForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+          <button type="button" id="inv-cancel-edit-btn" onclick="resetInventoryForm()" class="hidden text-xs font-semibold text-brand hover:underline cursor-pointer">
             Cancel Edit
           </button>
         </div>
@@ -456,34 +443,34 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Brand Name *</label>
-            <input type="text" id="inv-brand" required placeholder="e.g. Bata, Sparx, Paragon" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+            <input type="text" id="inv-brand" required placeholder="e.g. Bata, Sparx, Paragon" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Article Number *</label>
-            <input type="text" id="inv-article" required placeholder="e.g. ART-105" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm font-mono uppercase">
+            <input type="text" id="inv-article" required placeholder="e.g. ART-105" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm font-mono uppercase">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Description / Model</label>
-            <input type="text" id="inv-desc" placeholder="e.g. Men Formal Black" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+            <input type="text" id="inv-desc" placeholder="e.g. Men Formal Black" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Size / Variant</label>
-            <input type="text" id="inv-size" placeholder="e.g. 7, 8, 9 or 6x10" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+            <input type="text" id="inv-size" placeholder="e.g. 7, 8, 9" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Selling Price (₹ Inc. GST) *</label>
-            <input type="number" id="inv-price" required min="1" step="0.01" placeholder="e.g. 699" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
+            <input type="number" id="inv-price" required min="1" step="0.01" placeholder="e.g. 699" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Qty (Pairs) *</label>
             <div class="flex gap-2">
-              <input type="number" id="inv-stock" required min="0" step="1" placeholder="e.g. 20" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm">
-              <button type="submit" id="inv-submit-btn" class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm transition-colors shrink-0">
+              <input type="number" id="inv-stock" required min="0" step="1" placeholder="e.g. 20" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand focus:ring-2 focus:ring-brand/15 outline-none text-sm">
+              <button type="submit" id="inv-submit-btn" class="px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-sm transition-colors shrink-0 cursor-pointer">
                 Save
               </button>
             </div>
@@ -492,19 +479,19 @@
       </section>
 
       <!-- Inventory Table & Filters Card -->
-      <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
+      <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-3">
-            <h3 class="text-base font-bold text-slate-800">Cloud-Synced Footwear Inventory</h3>
-            <span id="inv-summary-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 text-slate-600">0 Articles</span>
+            <h3 class="text-base font-bold text-slate-900">Cloud-Synced Footwear Inventory</h3>
+            <span id="inv-summary-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-light text-brand border border-red-100">0 Articles</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative flex-1 sm:w-64">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="inv-filter-search" oninput="renderInventoryTable()" placeholder="Filter by Brand or Article No..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-300 focus:border-sage outline-none text-sm">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-red-400 text-xs"></i>
+              <input type="text" id="inv-filter-search" oninput="renderInventoryTable()" placeholder="Filter by Brand or Article No..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-red-100 focus:border-brand outline-none text-sm">
             </div>
-            <select id="inv-filter-brand" onchange="renderInventoryTable()" class="px-3 py-2 rounded-xl border border-stone-300 focus:border-sage outline-none text-sm bg-white">
+            <select id="inv-filter-brand" onchange="renderInventoryTable()" class="px-3 py-2 rounded-xl border border-red-100 focus:border-brand outline-none text-sm bg-white">
               <option value="">All Brands</option>
             </select>
           </div>
@@ -513,7 +500,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-stone-200 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-stone-50/70">
+              <tr class="border-b border-red-100 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-red-50/50">
                 <th class="py-3 px-3 rounded-tl-lg">Article No.</th>
                 <th class="py-3 px-3">Brand</th>
                 <th class="py-3 px-3">Description / Size</th>
@@ -522,14 +509,14 @@
                 <th class="py-3 px-3 text-right rounded-tr-lg">Actions</th>
               </tr>
             </thead>
-            <tbody id="inventory-table-body" class="divide-y divide-stone-100 text-sm">
+            <tbody id="inventory-table-body" class="divide-y divide-red-50 text-sm">
               <!-- Populated via JS -->
             </tbody>
           </table>
         </div>
 
         <div id="inv-empty-state" class="hidden py-10 text-center text-slate-400">
-          <i class="fa-solid fa-box-open text-3xl mb-2 text-stone-300"></i>
+          <i class="fa-solid fa-box-open text-3xl mb-2 text-red-200"></i>
           <p class="text-sm font-medium text-slate-500">No matching inventory articles found</p>
         </div>
       </section>
@@ -540,35 +527,35 @@
     <!-- ========================================================= -->
     <main id="view-staff" class="hidden flex-col gap-5">
       <!-- Add Authorized User Form -->
-      <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
+      <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 sm:p-5">
         <div class="mb-4">
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-user-plus text-sage"></i>
-            Authorize Handful Staff User (Corporate Whitelist)
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-brand"></i>
+            Authorize Staff User (Corporate Whitelist)
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Only emails listed below can sign into Sangam Footwear POS. Create their login password in Firebase Authentication &rarr; Users, and register their email &amp; role here.
+            Only emails listed below can sign into Sangam Footwear POS. Register their email &amp; role here.
           </p>
         </div>
 
         <form onsubmit="handleAddAuthorizedUser(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Staff Full Name *</label>
-            <input type="text" id="staff-name" required placeholder="e.g. Ramesh Kumar" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage outline-none text-sm">
+            <input type="text" id="staff-name" required placeholder="e.g. Ramesh Kumar" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand outline-none text-sm">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Staff Email Address *</label>
-            <input type="email" id="staff-email" required placeholder="ramesh@sangamfootwear.in" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage outline-none text-sm">
+            <input type="email" id="staff-email" required placeholder="ramesh@sangamfootwear.in" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand outline-none text-sm">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Corporate Role *</label>
-            <select id="staff-role" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-sage outline-none text-sm bg-white">
-              <option value="Cashier">Cashier (POS Billing + Read-Only Stock)</option>
-              <option value="Admin">Admin (Owner — Full Inventory + Staff CRUD)</option>
+            <select id="staff-role" class="w-full px-3 py-2 rounded-xl border border-red-100 focus:border-brand outline-none text-sm bg-white">
+              <option value="cashier">Cashier (POS Billing + Read-Only Stock)</option>
+              <option value="admin">Admin (Owner — Full Inventory + Staff CRUD)</option>
             </select>
           </div>
           <div class="flex items-end">
-            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-shield-check"></i>
               <span>Grant Access</span>
             </button>
@@ -577,10 +564,10 @@
       </section>
 
       <!-- Authorized Users Whitelist Table -->
-      <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
+      <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 sm:p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-800">Authorized Corporate Users</h3>
+            <h3 class="text-base font-bold text-slate-900">Authorized Corporate Users</h3>
             <p class="text-xs text-slate-500">Zero sales records are stored in the database; only inventory &amp; this whitelist reside in the cloud.</p>
           </div>
         </div>
@@ -588,14 +575,14 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-stone-200 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-stone-50/70">
+              <tr class="border-b border-red-100 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-red-50/50">
                 <th class="py-3 px-3">Staff Name</th>
                 <th class="py-3 px-3">Authorized Email</th>
                 <th class="py-3 px-3">Role &amp; Permissions</th>
                 <th class="py-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="staff-table-body" class="divide-y divide-stone-100 text-sm">
+            <tbody id="staff-table-body" class="divide-y divide-red-50 text-sm">
               <!-- Populated via JS -->
             </tbody>
           </table>
@@ -603,144 +590,19 @@
       </section>
     </main>
 
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- FREE HOSTING & CLOUD SETUP GUIDE MODAL                    -->
-  <!-- ========================================================= -->
-  <div id="hosting-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 max-w-2xl w-full p-5 sm:p-6 my-8 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-stone-100">
-        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-cloud-arrow-up text-sage"></i>
-          Free Hosting &amp; Inventory-Only Cloud Setup
-        </h3>
-        <button onclick="closeHostingGuideModal()" class="text-slate-400 hover:text-slate-700 p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="space-y-4 text-xs text-slate-600">
-        <div class="p-3.5 rounded-xl bg-sage-light/70 border border-sage/20 text-slate-800">
-          <div class="font-bold text-sm text-sage mb-1">100% Free Forever Architecture</div>
-          <p>Because this app <strong>only saves your footwear inventory &amp; staff whitelist</strong> (and never stores daily sales receipts), your database stays under <strong>1 MB</strong>—comfortably inside Google Firebase's free Spark Tier (1 GB storage &amp; 50,000 reads/day free).</p>
-        </div>
-
-        <!-- Step 1: Paste Firebase Config -->
-        <div class="border border-stone-200 rounded-xl p-4">
-          <h4 class="font-bold text-sm text-slate-800 mb-1">Step 1: Connect Your Free Firebase Project</h4>
-          <p class="mb-2.5">Create a free project at <strong>console.firebase.google.com</strong>, enable <strong>Authentication (Email/Password)</strong> and <strong>Cloud Firestore</strong>, then paste your Web App <code>firebaseConfig</code> JSON below:</p>
-          <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"AIzaSy...","authDomain":"sangam-fw.firebaseapp.com","projectId":"sangam-fw","storageBucket":"sangam-fw.appspot.com","messagingSenderId":"123456","appId":"1:123456:web:abcdef"}' class="w-full p-2.5 rounded-xl border border-stone-300 font-mono text-[11px] focus:border-sage outline-none"></textarea>
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <span id="firebase-status-label" class="font-semibold text-amber-700">Status: Running in Local Demo Mode</span>
-            <div class="flex gap-2">
-              <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100 font-semibold text-slate-600">Disconnect</button>
-              <button type="button" onclick="saveCustomFirebaseConfig()" class="px-3.5 py-1.5 rounded-lg bg-sage hover:bg-sage-dark text-white font-semibold">Save &amp; Connect Cloud</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 2: Free Hosting Options -->
-        <div class="border border-stone-200 rounded-xl p-4 space-y-2">
-          <h4 class="font-bold text-sm text-slate-800">Step 2: Host This Single File Online for ₹0/month</h4>
-          <ul class="list-disc pl-4 space-y-1.5">
-            <li><strong>Option A — Firebase Hosting (Recommended):</strong> Save this file as <code>public/index.html</code>, run <code>firebase init hosting</code> and <code>firebase deploy</code>. You get a free HTTPS URL (<code>https://sangam-footwear.web.app</code>).</li>
-            <li><strong>Option B — GitHub Pages / Cloudflare Pages / Vercel:</strong> Upload this single <code>index.html</code> file to a private or public GitHub repository and enable GitHub Pages or connect to Vercel/Cloudflare Pages for free global SSL hosting.</li>
-          </ul>
-        </div>
-
-        <!-- Step 3: Firestore Security Rules for Corporate Whitelist -->
-        <div class="border border-stone-200 rounded-xl p-4">
-          <h4 class="font-bold text-sm text-slate-800 mb-1">Step 3: Paste These Corporate Security Rules in Firestore</h4>
-          <p class="mb-2">Ensures only whitelisted staff can read inventory, Cashiers can only decrement stock on billing, and only Admins can edit prices/staff:</p>
-          <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl font-mono text-[10px] overflow-x-auto">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function staffDoc() {
-      return get(/databases/$(database)/documents/authorized_users/$(request.auth.token.email));
-    }
-    function isWhitelisted() {
-      return request.auth != null &amp;&amp; exists(/databases/$(database)/documents/authorized_users/$(request.auth.token.email));
-    }
-    function isAdmin() {
-      return isWhitelisted() &amp;&amp; staffDoc().data.role == 'Admin';
-    }
-    match /authorized_users/{email} {
-      allow read: if request.auth != null &amp;&amp; (request.auth.token.email == email || isAdmin());
-      allow write: if isAdmin();
-    }
-    match /inventory/{itemId} {
-      allow read: if isWhitelisted();
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (isWhitelisted() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'updatedAt', 'updatedBy']));
-    }
-    match /settings/{docId} {
-      allow read: if isWhitelisted();
-      allow write: if isAdmin();
-    }
-  }
-}</pre>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- ========================================================= -->
   <!-- SETTINGS & BACKUP MODAL (ADMIN ONLY)                      -->
   <!-- ========================================================= -->
-    <main id="view-history" class="hidden flex-col gap-5">
-      <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-800">Completed Bills & Reprint</h2>
-            <p class="text-xs text-slate-500">View past customer bills and reprint thermal slips anytime.</p>
-          </div>
-
-          <div class="relative sm:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" id="history-search" oninput="renderBillHistory()" placeholder="Search Bill No., Date or Mobile..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-300 focus:border-sage outline-none text-sm">
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-stone-200 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-stone-50/70">
-                <th class="py-3 px-3">Bill No.</th>
-                <th class="py-3 px-3">Date & Time</th>
-                <th class="py-3 px-3">Customer Mob.</th>
-                <th class="py-3 px-3">Items</th>
-                <th class="py-3 px-3 text-right">Cumulative Total</th>
-                <th class="py-3 px-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="history-table-body" class="divide-y divide-stone-100 text-sm">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
-        </div>
-
-        <div id="history-empty-state" class="hidden py-10 text-center text-slate-400">
-          <i class="fa-solid fa-file-invoice text-3xl mb-2 text-stone-300"></i>
-          <p class="text-sm font-medium text-slate-500">No bills recorded yet</p>
-          <p class="text-xs mt-0.5">Generate your first bill from the Billing Counter tab.</p>
-        </div>
-      </section>
-    </main>
-
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- SETTINGS & BACKUP MODAL                                   -->
-  <!-- ========================================================= -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 max-w-md w-full p-5 sm:p-6">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-stone-100">
-        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-store text-sage"></i>
-          Shop & Printer Settings
+    <div class="bg-white rounded-2xl shadow-xl border border-red-100 max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-red-100">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-store text-brand"></i>
+          Shop &amp; Printer Settings
         </h3>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 p-1">
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-brand p-1 cursor-pointer">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
@@ -748,61 +610,59 @@ service cloud.firestore {
       <form onsubmit="saveShopSettings(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Shop GSTIN</label>
-          <input type="text" id="set-gstin" required class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono text-sm uppercase focus:border-sage outline-none">
+          <input type="text" id="set-gstin" required class="w-full px-3 py-2 rounded-xl border border-red-100 font-mono text-sm uppercase focus:border-brand outline-none">
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Shop Mobile Number (Shown on Bill if Customer Mob is blank)</label>
-          <input type="text" id="set-phone" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:border-sage outline-none">
+          <input type="text" id="set-phone" required class="w-full px-3 py-2 rounded-xl border border-red-100 text-sm focus:border-brand outline-none">
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Default Thermal Printer Width</label>
-          <select id="set-paper" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white focus:border-sage outline-none">
+          <select id="set-paper" class="w-full px-3 py-2 rounded-xl border border-red-100 text-sm bg-white focus:border-brand outline-none">
             <option value="58mm">58mm (2-inch Mini Thermal Printer)</option>
             <option value="80mm">80mm (3-inch Standard Thermal Printer)</option>
           </select>
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-slate-700 hover:bg-stone-100">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-semibold">Save Settings</button>
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-red-200 text-sm font-medium text-slate-700 hover:bg-red-50 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold cursor-pointer">Save Settings</button>
         </div>
       </form>
 
       <!-- Backup & Sample Data Management -->
-      <div class="mt-5 pt-4 border-t border-stone-200">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Data Backup & Sample Reset</h4>
+      <div class="mt-5 pt-4 border-t border-red-100">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Data Backup &amp; Sample Reset</h4>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportBackupData()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <button type="button" onclick="exportBackupData()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-brand text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-download"></i> Export JSON
           </button>
-          <label class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <label class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-brand text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-upload"></i> Import JSON
             <input type="file" accept=".json" onchange="importBackupData(event)" class="hidden">
           </label>
         </div>
-        <button onclick="resetToSampleInventory()" class="mt-2 w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5">
+        <button type="button" onclick="resetToSampleInventory()" class="mt-2 w-full px-3 py-2 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-brand text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-rotate-left"></i> Load Sample Footwear Inventory
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Custom Confirmation Dialog (Replaces browser confirm()) -->
+  <!-- Custom Confirmation Dialog -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 max-w-sm w-full p-5">
+    <div class="bg-white rounded-2xl shadow-xl border border-red-100 max-w-sm w-full p-5">
       <h3 id="confirm-title" class="text-base font-bold text-slate-900 mb-1.5">Confirm Action</h3>
       <p id="confirm-message" class="text-sm text-slate-600 mb-5">Are you sure you want to proceed?</p>
       <div class="flex justify-end gap-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-slate-700 hover:bg-stone-100">Cancel</button>
-        <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirm</button>
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-red-200 text-sm font-medium text-slate-700 hover:bg-red-50 cursor-pointer">Cancel</button>
+        <button type="button" id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold cursor-pointer">Confirm</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- APPLICATION LOGIC                                         -->
   <!-- ========================================================= -->
   <!-- APPLICATION LOGIC (FIREBASE + RBAC + INVENTORY-ONLY SYNC) -->
   <!-- ========================================================= -->
@@ -828,13 +688,23 @@ service cloud.firestore {
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // Embedded Firebase Project Configuration (Available across all devices/browsers)
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyALd_68c74S2j6wt_-ytvsDrxnjJGTonPE",
+      authDomain: "sangam-footwear-5e4f5.firebaseapp.com",
+      projectId: "sangam-footwear-5e4f5",
+      storageBucket: "sangam-footwear-5e4f5.firebasestorage.app",
+      messagingSenderId: "1065602603518",
+      appId: "1:1065602603518:web:582174338bf4ea027888af",
+      measurementId: "G-90JZ33LD19"
+    };
+
     // Storage Keys (Inventory & Config ONLY — Zero Sales History Stored)
     const STORAGE_KEYS = {
       INVENTORY: 'sangam_fw_inventory_v2',
       STAFF: 'sangam_fw_staff_v2',
       SETTINGS: 'sangam_fw_settings_v2',
-      NEXT_BILL_NO: 'sangam_fw_next_bill_v2',
-      FIREBASE_CFG: 'sangam_fw_firebase_cfg_v2'
+      NEXT_BILL_NO: 'sangam_fw_next_bill_v2'
     };
 
     // Default Shop Settings
@@ -844,10 +714,9 @@ service cloud.firestore {
       paperWidth: '58mm'
     };
 
-    // Default Whitelisted Staff for Demo Mode
+    // Default Whitelisted Staff
     const DEFAULT_STAFF = [
-      { email: 'owner@sangamfootwear.in', name: 'Sangam Owner', role: 'Admin' },
-      { email: 'counter1@sangamfootwear.in', name: 'Billing Counter 1', role: 'Cashier' }
+      { email: 'hasnansharief@gmail.com', name: 'Shop Owner', role: 'admin' }
     ];
 
     // Sample Initial Inventory
@@ -868,7 +737,8 @@ service cloud.firestore {
     let unsubInventory = null;
     let unsubStaff = null;
 
-    let currentUser = null; // { email, name, role: 'Admin' | 'Cashier', isDemo: boolean }
+    // currentUser: { email, name, role: 'Admin' | 'Cashier', isDemo: boolean, billOnly: boolean }
+    let currentUser = null;
     let inventory = [];
     let authorizedStaff = [];
     let settings = { ...DEFAULT_SETTINGS };
@@ -882,7 +752,7 @@ service cloud.firestore {
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalFallbackState();
       initializePosDate();
-      initFirebaseIfConfigured();
+      initEmbeddedFirebase();
 
       // Close search dropdown when clicking outside
       document.addEventListener('click', (e) => {
@@ -912,58 +782,68 @@ service cloud.firestore {
       }
     }
 
-    async function initFirebaseIfConfigured() {
-      const rawCfg = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
-      if (!rawCfg) {
-        updateFirebaseStatusLabel(false);
-        return;
-      }
-
+    async function initEmbeddedFirebase() {
       try {
-        const configObj = JSON.parse(rawCfg);
         if (getApps().length > 0) {
           for (const app of getApps()) await deleteApp(app);
         }
-        firebaseApp = initializeApp(configObj);
+        firebaseApp = initializeApp(EMBEDDED_FIREBASE_CONFIG);
         auth = getAuth(firebaseApp);
         db = getFirestore(firebaseApp);
         isCloudConnected = true;
-        updateFirebaseStatusLabel(true, configObj.projectId);
 
         onAuthStateChanged(auth, async (fbUser) => {
           if (fbUser && fbUser.email) {
             await verifyWhitelistAndEnterApp(fbUser.email.toLowerCase(), false);
-          } else if (!currentUser || !currentUser.isDemo) {
+          } else if (!currentUser || !currentUser.billOnly) {
             showAuthGate();
           }
         });
       } catch (err) {
         console.error('Firebase init failed:', err);
         isCloudConnected = false;
-        updateFirebaseStatusLabel(false);
-        showToast('Invalid Firebase config. Running in Demo Mode.', 'error');
-      }
-    }
-
-    function updateFirebaseStatusLabel(connected, projectId = '') {
-      const lbl = document.getElementById('firebase-status-label');
-      const txt = document.getElementById('firebase-config-input');
-      const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
-      if (saved && txt) txt.value = saved;
-
-      if (lbl) {
-        if (connected) {
-          lbl.className = 'font-semibold text-emerald-700';
-          lbl.textContent = `Status: Connected to Cloud (${projectId})`;
-        } else {
-          lbl.className = 'font-semibold text-amber-700';
-          lbl.textContent = 'Status: Running in Local Demo Mode';
-        }
       }
     }
 
     // =========================================================
-    // CORPORATE AUTHENTICATION & WHITELIST GATE
+    // CASHIER BILL-ONLY MODE (SELECT ITEMS, ADD & PRINT BILLS)
+    // =========================================================
+    window.enterCashierBillOnlyMode = function() {
+      if (unsubInventory) { unsubInventory(); unsubInventory = null; }
+      if (unsubStaff) { unsubStaff(); unsubStaff = null; }
+
+      currentUser = {
+        email: '',
+        name: 'Counter Cashier',
+        role: 'Cashier',
+        isDemo: true,
+        billOnly: true
+      };
+
+      document.getElementById('auth-denied-box').classList.add('hidden');
+      document.getElementById('auth-gate').classList.add('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+
+      // Hide Inventory, Staff, and Settings so Cashier only selects items, adds to bill & prints
+      document.querySelectorAll('.full-session-only').forEach(el => el.classList.add('hidden'));
+      document.getElementById('header-user-wrap').classList.add('hidden');
+      document.getElementById('logout-btn-label').textContent = 'Exit';
+
+      const roleBadge = document.getElementById('header-role-badge');
+      roleBadge.textContent = 'Cashier • Billing & Print';
+      roleBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-light text-brand border border-red-200';
+
+      const modeBadge = document.getElementById('header-mode-badge');
+      modeBadge.textContent = 'Bill Print Mode';
+
+      switchTab('pos');
+      refreshAllUI();
+    };
+
+    // =========================================================
+    // AUTHENTICATION & WHITELIST GATE
     // =========================================================
     window.handleCorporateLogin = async function(e) {
       e.preventDefault();
@@ -971,13 +851,7 @@ service cloud.firestore {
       const password = document.getElementById('login-password').value;
 
       if (!isCloudConnected || !auth) {
-        // Check local demo whitelist if Firebase isn't connected yet
-        const match = authorizedStaff.find(s => s.email.toLowerCase() === email);
-        if (match) {
-          enterDemoCorporateMode(match.role, match.email, match.name);
-        } else {
-          showAccessDenied(`"${email}" is not in the authorized staff list. Use Preview Mode below or connect Firebase.`);
-        }
+        showToast('Cloud connection unavailable. Check network connection.', 'error');
         return;
       }
 
@@ -987,7 +861,6 @@ service cloud.firestore {
 
       try {
         await signInWithEmailAndPassword(auth, email, password);
-        // onAuthStateChanged handles whitelist verification
       } catch (err) {
         showToast(err.message || 'Authentication failed.', 'error');
       } finally {
@@ -998,7 +871,7 @@ service cloud.firestore {
 
     window.handleGoogleCorporateLogin = async function() {
       if (!isCloudConnected || !auth) {
-        showToast('Connect your free Firebase config in Setup Guide first, or use Preview Mode below.', 'info');
+        showToast('Cloud connection unavailable. Check network connection.', 'error');
         return;
       }
       try {
@@ -1009,60 +882,60 @@ service cloud.firestore {
       }
     };
 
-   async function verifyWhitelistAndEnterApp(email, isDemo) {
-  try {
-    const normalizedEmail = (email || '').trim().toLowerCase();
-    if (!normalizedEmail) {
-      await signOut(auth);
-      showAccessDenied('Access Denied: No email address found on sign-in.');
-      return;
-    }
+    async function verifyWhitelistAndEnterApp(email, isDemo) {
+      try {
+        const normalizedEmail = (email || '').trim().toLowerCase();
+        if (!normalizedEmail) {
+          await signOut(auth);
+          showAccessDenied('Access Denied: No email address found on sign-in.');
+          return;
+        }
 
-    const userRef = doc(db, 'authorized_users', normalizedEmail);
-    const userSnap = await getDoc(userRef);
+        const userRef = doc(db, 'authorized_users', normalizedEmail);
+        const userSnap = await getDoc(userRef);
 
-    // Bootstrap first owner ONLY if authorized_users has no documents yet
-    if (!userSnap.exists()) {
-      const existingSnap = await getDocs(collection(db, 'authorized_users'));
-      if (existingSnap.empty) {
-        const bootstrapOwner = {
+        if (!userSnap.exists()) {
+          const existingSnap = await getDocs(collection(db, 'authorized_users'));
+          if (existingSnap.empty) {
+            const bootstrapOwner = {
+              email: normalizedEmail,
+              name: 'Shop Owner',
+              role: 'admin'
+            };
+            await setDoc(userRef, bootstrapOwner);
+            showToast('First login registered as Owner (Admin)!', 'success');
+          } else {
+            await signOut(auth);
+            showAccessDenied(`Access Denied: "${normalizedEmail}" is not on the Sangam Footwear authorized staff whitelist.`);
+            return;
+          }
+        }
+
+        const refreshedSnap = await getDoc(userRef);
+        const staffRecord = refreshedSnap.exists() ? refreshedSnap.data() : null;
+        const rawRole = (staffRecord?.role || '').trim().toLowerCase();
+
+        if (rawRole !== 'admin' && rawRole !== 'cashier') {
+          await signOut(auth);
+          showAccessDenied(`Access Denied: Invalid role for "${normalizedEmail}".`);
+          return;
+        }
+
+        currentUser = {
           email: normalizedEmail,
-          name: 'Shop Owner',
-          role: 'admin'
+          name: staffRecord.name || normalizedEmail.split('@')[0],
+          role: rawRole === 'admin' ? 'Admin' : 'Cashier',
+          isDemo: Boolean(isDemo),
+          billOnly: false
         };
-        await setDoc(userRef, bootstrapOwner);
-        showToast('First login registered as Owner (Admin)!', 'success');
-      } else {
-        await signOut(auth);
-        showAccessDenied(`Access Denied: "${normalizedEmail}" is not on the Sangam Footwear corporate whitelist.`);
-        return;
+
+        startCloudRealtimeListeners();
+        enterWorkspaceUI();
+      } catch (err) {
+        console.error('Whitelist verification error:', err);
+        showAccessDenied('Permission error verifying staff whitelist. Check Firestore Security Rules.');
       }
     }
-
-    const refreshedSnap = await getDoc(userRef);
-    const staffRecord = refreshedSnap.exists() ? refreshedSnap.data() : null;
-    const rawRole = (staffRecord?.role || '').trim().toLowerCase();
-
-    if (rawRole !== 'admin' && rawRole !== 'cashier') {
-      await signOut(auth);
-      showAccessDenied(`Access Denied: Invalid role for "${normalizedEmail}".`);
-      return;
-    }
-
-    currentUser = {
-      email: normalizedEmail,
-      name: staffRecord.name || normalizedEmail.split('@')[0],
-      role: rawRole === 'admin' ? 'Admin' : 'Cashier',
-      isDemo: false
-    };
-
-    startCloudRealtimeListeners();
-    enterWorkspaceUI();
-  } catch (err) {
-    console.error('Whitelist verification error:', err);
-    showAccessDenied('Permission error verifying staff whitelist. Check Firestore Security Rules.');
-  }
-}
 
     window.handleLogout = async function() {
       if (unsubInventory) { unsubInventory(); unsubInventory = null; }
@@ -1073,7 +946,7 @@ service cloud.firestore {
       currentUser = null;
       currentCart = [];
       showAuthGate();
-      showToast('Signed out safely.', 'info');
+      showToast('Exited to login screen.', 'info');
     };
 
     function showAuthGate() {
@@ -1096,7 +969,10 @@ service cloud.firestore {
       shell.classList.remove('hidden');
       shell.classList.add('flex');
 
-      // Apply Role-Based Access Control (RBAC) visibility
+      document.querySelectorAll('.full-session-only').forEach(el => el.classList.remove('hidden'));
+      document.getElementById('header-user-wrap').classList.remove('hidden');
+      document.getElementById('logout-btn-label').textContent = 'Sign Out';
+
       const isAdmin = currentUser.role === 'Admin';
       document.querySelectorAll('.admin-only').forEach(el => {
         if (isAdmin) el.classList.remove('hidden');
@@ -1109,16 +985,15 @@ service cloud.firestore {
         else cashierBanner.classList.remove('hidden');
       }
 
-      // Update Header Badges
       document.getElementById('header-user-email').textContent = currentUser.email;
       const roleBadge = document.getElementById('header-role-badge');
       roleBadge.textContent = currentUser.role;
       roleBadge.className = isAdmin
-        ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-white'
-        : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+        ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand text-white'
+        : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-light text-brand border border-red-200';
 
       const modeBadge = document.getElementById('header-mode-badge');
-      modeBadge.textContent = currentUser.isDemo ? 'Demo Mode (Inventory Only)' : 'Cloud Synced (Inventory Only)';
+      modeBadge.textContent = 'Cloud Synced (Inventory Only)';
 
       switchTab('pos');
       refreshAllUI();
@@ -1128,7 +1003,7 @@ service cloud.firestore {
     // REALTIME CLOUD SYNC (INVENTORY & STAFF WHITELIST ONLY)
     // =========================================================
     function startCloudRealtimeListeners() {
-      if (!isCloudConnected || !db) return;
+      if (!isCloudConnected || !db || currentUser?.billOnly) return;
 
       if (unsubInventory) unsubInventory();
       unsubInventory = onSnapshot(collection(db, 'inventory'), (snapshot) => {
@@ -1137,6 +1012,7 @@ service cloud.firestore {
           cloudItems.push({ id: docSnap.id, ...docSnap.data() });
         });
         inventory = cloudItems;
+        localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
         refreshAllUI();
       }, (err) => {
         console.error('Inventory sync error:', err);
@@ -1156,25 +1032,21 @@ service cloud.firestore {
         console.error('Staff sync error:', err);
       });
 
-      // Load Store Settings
       getDoc(doc(db, 'settings', 'store_config')).then(snap => {
         if (snap.exists()) {
           settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
           refreshAllUI();
         }
       }).catch(() => {});
     }
 
-    function persistInventoryLocalIfDemo() {
-      if (!isCloudConnected || currentUser?.isDemo) {
-        localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
-      }
+    function persistInventoryLocal() {
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
     }
 
-    function persistStaffLocalIfDemo() {
-      if (!isCloudConnected || currentUser?.isDemo) {
-        localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(authorizedStaff));
-      }
+    function persistStaffLocal() {
+      localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(authorizedStaff));
     }
 
     function initializePosDate() {
@@ -1202,6 +1074,9 @@ service cloud.firestore {
     // NAVIGATION TABS
     // =========================================================
     window.switchTab = function(tabName) {
+      if (currentUser?.billOnly && tabName !== 'pos') {
+        return;
+      }
       if (tabName === 'staff' && currentUser?.role !== 'Admin') {
         showToast('Only Admins can manage staff access.', 'error');
         return;
@@ -1213,14 +1088,15 @@ service cloud.firestore {
         const btnEl = document.getElementById(`tab-btn-${t}`);
         if (!viewEl || !btnEl) return;
 
+        const extraCls = `${t === 'staff' ? 'admin-only ' : ''}${t !== 'pos' ? 'full-session-only ' : ''}`;
         if (t === tabName) {
           viewEl.classList.remove('hidden');
           if (t !== 'pos') viewEl.classList.add('flex');
-          btnEl.className = `${t === 'staff' ? 'admin-only ' : ''}tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-sage text-white shadow-sm`;
+          btnEl.className = `${extraCls}tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-brand text-white shadow-sm cursor-pointer`;
         } else {
           viewEl.classList.add('hidden');
           viewEl.classList.remove('flex');
-          btnEl.className = `${t === 'staff' ? 'admin-only ' : ''}tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-slate-700 hover:bg-stone-200/70`;
+          btnEl.className = `${extraCls}tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-red-50/70 text-slate-700 hover:bg-red-100/70 cursor-pointer`;
         }
       });
     };
@@ -1230,7 +1106,7 @@ service cloud.firestore {
     // =========================================================
     window.handleInventorySubmit = async function(e) {
       e.preventDefault();
-      if (currentUser?.role !== 'Admin') {
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) {
         showToast('Permission Denied: Only Admins can modify inventory.', 'error');
         return;
       }
@@ -1267,7 +1143,7 @@ service cloud.firestore {
       };
 
       try {
-        if (isCloudConnected && !currentUser.isDemo && db) {
+        if (isCloudConnected && db) {
           await setDoc(doc(db, 'inventory', itemId), itemPayload);
         } else {
           if (editId) {
@@ -1276,7 +1152,7 @@ service cloud.firestore {
           } else {
             inventory.unshift({ id: itemId, ...itemPayload });
           }
-          persistInventoryLocalIfDemo();
+          persistInventoryLocal();
           refreshAllUI();
         }
         showToast(editId ? `Updated ${brand} (${articleNo})` : `Added ${brand} (${articleNo})`, 'success');
@@ -1288,7 +1164,7 @@ service cloud.firestore {
     };
 
     window.editInventoryItem = function(id) {
-      if (currentUser?.role !== 'Admin') return;
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
       const item = inventory.find(i => i.id === id);
       if (!item) return;
 
@@ -1300,7 +1176,7 @@ service cloud.firestore {
       document.getElementById('inv-price').value = item.price;
       document.getElementById('inv-stock').value = item.stock;
 
-      document.getElementById('inv-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Edit Footwear Item (${item.articleNo})`;
+      document.getElementById('inv-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-brand"></i> Edit Footwear Item (${item.articleNo})`;
       document.getElementById('inv-submit-btn').textContent = 'Update';
       document.getElementById('inv-cancel-edit-btn').classList.remove('hidden');
 
@@ -1310,13 +1186,13 @@ service cloud.firestore {
     window.resetInventoryForm = function() {
       document.getElementById('inventory-form').reset();
       document.getElementById('inv-edit-id').value = '';
-      document.getElementById('inv-form-title').innerHTML = `<i class="fa-solid fa-circle-plus text-sage"></i> Add New Footwear Stock`;
+      document.getElementById('inv-form-title').innerHTML = `<i class="fa-solid fa-circle-plus text-brand"></i> Add New Footwear Stock`;
       document.getElementById('inv-submit-btn').textContent = 'Save';
       document.getElementById('inv-cancel-edit-btn').classList.add('hidden');
     };
 
     window.deleteInventoryItem = function(id) {
-      if (currentUser?.role !== 'Admin') return;
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
       const item = inventory.find(i => i.id === id);
       if (!item) return;
 
@@ -1325,11 +1201,11 @@ service cloud.firestore {
         `Remove "${item.brand} - ${item.articleNo}" from cloud inventory?`,
         async () => {
           try {
-            if (isCloudConnected && !currentUser.isDemo && db) {
+            if (isCloudConnected && db) {
               await deleteDoc(doc(db, 'inventory', id));
             } else {
               inventory = inventory.filter(i => i.id !== id);
-              persistInventoryLocalIfDemo();
+              persistInventoryLocal();
               refreshAllUI();
             }
             showToast(`Deleted ${item.articleNo}`, 'info');
@@ -1355,7 +1231,7 @@ service cloud.firestore {
     window.renderInventoryTable = function() {
       const query = (document.getElementById('inv-filter-search')?.value || '').trim().toLowerCase();
       const brandFilter = document.getElementById('inv-filter-brand')?.value || '';
-      const isAdmin = currentUser?.role === 'Admin';
+      const isAdmin = currentUser?.role === 'Admin' && !currentUser?.billOnly;
 
       const filtered = inventory.filter(item => {
         const matchesBrand = !brandFilter || item.brand === brandFilter;
@@ -1371,7 +1247,9 @@ service cloud.firestore {
       const badge = document.getElementById('inv-summary-badge');
 
       const totalPairs = filtered.reduce((sum, i) => sum + (Number(i.stock) || 0), 0);
-      badge.textContent = `${filtered.length} Articles • ${totalPairs} Pairs`;
+      if (badge) badge.textContent = `${filtered.length} Articles • ${totalPairs} Pairs`;
+
+      if (!tbody || !emptyState) return;
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
@@ -1382,27 +1260,27 @@ service cloud.firestore {
       emptyState.classList.add('hidden');
       tbody.innerHTML = filtered.map(item => {
         const stockBadgeClass = item.stock <= 0
-          ? 'bg-rose-100 text-rose-700 border-rose-200'
+          ? 'bg-red-100 text-red-700 border-red-200'
           : item.stock <= 5
             ? 'bg-amber-100 text-amber-800 border-amber-200'
             : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
         const adminButtons = isAdmin ? `
-          <button onclick="editInventoryItem('${item.id}')" class="p-2 rounded-lg text-slate-600 hover:bg-stone-100 transition-colors" title="Edit Item">
+          <button type="button" onclick="editInventoryItem('${item.id}')" class="p-2 rounded-lg text-slate-600 hover:bg-red-50 hover:text-brand transition-colors cursor-pointer" title="Edit Item">
             <i class="fa-solid fa-pen"></i>
           </button>
-          <button onclick="deleteInventoryItem('${item.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors" title="Delete Item">
+          <button type="button" onclick="deleteInventoryItem('${item.id}')" class="p-2 rounded-lg text-brand hover:bg-red-50 transition-colors cursor-pointer" title="Delete Item">
             <i class="fa-solid fa-trash"></i>
           </button>
         ` : '';
 
         return `
-          <tr class="hover:bg-stone-50/80 transition-colors">
+          <tr class="hover:bg-red-50/40 transition-colors">
             <td class="py-3 px-3 font-mono font-bold text-slate-800">${escapeHtml(item.articleNo)}</td>
             <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(item.brand)}</td>
             <td class="py-3 px-3 text-slate-600">
               ${escapeHtml(item.description || '—')}
-              ${item.size ? `<span class="ml-1.5 text-xs px-1.5 py-0.5 rounded bg-stone-100 text-slate-600 font-medium">Size: ${escapeHtml(item.size)}</span>` : ''}
+              ${item.size ? `<span class="ml-1.5 text-xs px-1.5 py-0.5 rounded bg-red-50 text-slate-700 font-medium">Size: ${escapeHtml(item.size)}</span>` : ''}
             </td>
             <td class="py-3 px-3 text-right font-semibold text-slate-900">₹${Number(item.price).toFixed(2)}</td>
             <td class="py-3 px-3 text-center">
@@ -1412,7 +1290,7 @@ service cloud.firestore {
             </td>
             <td class="py-3 px-3 text-right">
               <div class="inline-flex items-center gap-1">
-                <button onclick="quickAddFromInventory('${item.id}')" class="p-2 rounded-lg text-sage hover:bg-sage-light transition-colors" title="Add to Current Bill">
+                <button type="button" onclick="quickAddFromInventory('${item.id}')" class="p-2 rounded-lg text-brand hover:bg-red-50 transition-colors cursor-pointer" title="Add to Current Bill">
                   <i class="fa-solid fa-cart-plus"></i>
                 </button>
                 ${adminButtons}
@@ -1433,24 +1311,24 @@ service cloud.firestore {
     // =========================================================
     window.handleAddAuthorizedUser = async function(e) {
       e.preventDefault();
-      if (currentUser?.role !== 'Admin') return;
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
 
       const name = document.getElementById('staff-name').value.trim();
       const email = document.getElementById('staff-email').value.trim().toLowerCase();
-      const role = document.getElementById('staff-role').value;
+      const role = document.getElementById('staff-role').value.trim().toLowerCase();
 
       if (!name || !email) return;
 
       const userPayload = { name, email, role, addedBy: currentUser.email };
 
       try {
-        if (isCloudConnected && !currentUser.isDemo && db) {
+        if (isCloudConnected && db) {
           await setDoc(doc(db, 'authorized_users', email), userPayload);
         } else {
           const idx = authorizedStaff.findIndex(s => s.email.toLowerCase() === email);
           if (idx !== -1) authorizedStaff[idx] = userPayload;
           else authorizedStaff.push(userPayload);
-          persistStaffLocalIfDemo();
+          persistStaffLocal();
           renderStaffTable();
           document.getElementById('nav-staff-count').textContent = authorizedStaff.length;
         }
@@ -1464,7 +1342,7 @@ service cloud.firestore {
     };
 
     window.removeAuthorizedUser = function(email) {
-      if (currentUser?.role !== 'Admin') return;
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
       if (email.toLowerCase() === currentUser.email.toLowerCase()) {
         showToast('You cannot revoke your own active Admin account.', 'error');
         return;
@@ -1475,11 +1353,11 @@ service cloud.firestore {
         `Remove "${email}" from the corporate whitelist? They will immediately lose access.`,
         async () => {
           try {
-            if (isCloudConnected && !currentUser.isDemo && db) {
+            if (isCloudConnected && db) {
               await deleteDoc(doc(db, 'authorized_users', email));
             } else {
               authorizedStaff = authorizedStaff.filter(s => s.email.toLowerCase() !== email.toLowerCase());
-              persistStaffLocalIfDemo();
+              persistStaffLocal();
               renderStaffTable();
               document.getElementById('nav-staff-count').textContent = authorizedStaff.length;
             }
@@ -1496,18 +1374,18 @@ service cloud.firestore {
       if (!tbody) return;
 
       tbody.innerHTML = authorizedStaff.map(staff => {
-        const isOwner = staff.role === 'Admin';
+        const isOwner = (staff.role || '').toLowerCase() === 'admin';
         const roleBadge = isOwner
-          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-white">Admin (Full CRUD + Staff)</span>`
-          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Cashier (POS Billing Only)</span>`;
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand text-white">Admin (Full CRUD + Staff)</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-brand border border-red-200">Cashier (POS Billing Only)</span>`;
 
         return `
-          <tr class="hover:bg-stone-50/80">
+          <tr class="hover:bg-red-50/40">
             <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(staff.name || 'Staff')}</td>
             <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(staff.email)}</td>
             <td class="py-3 px-3">${roleBadge}</td>
             <td class="py-3 px-3 text-right">
-              <button onclick="removeAuthorizedUser('${escapeHtml(staff.email)}')" class="px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors">
+              <button type="button" onclick="removeAuthorizedUser('${escapeHtml(staff.email)}')" class="px-2.5 py-1.5 rounded-lg text-brand hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer">
                 <i class="fa-solid fa-user-xmark"></i> Revoke
               </button>
             </td>
@@ -1517,7 +1395,7 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // POS / BILLING COUNTER LOGIC (EPHEMERAL SLIP, STOCK DEDUCT)
+    // POS / BILLING COUNTER LOGIC (SELECT ITEMS, ADD & PRINT)
     // =========================================================
     window.handlePosSearch = function(rawQuery) {
       const query = rawQuery.trim().toLowerCase();
@@ -1540,10 +1418,10 @@ service cloud.firestore {
       }
 
       dropdown.innerHTML = currentSearchResults.map(item => `
-        <button type="button" onclick="selectSearchItem('${item.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-sage-light/60 transition-colors flex items-center justify-between gap-2">
+        <button type="button" onclick="selectSearchItem('${item.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-red-50/80 transition-colors flex items-center justify-between gap-2 cursor-pointer">
           <div>
             <div class="text-sm font-semibold text-slate-800">
-              <span class="font-mono text-sage">${escapeHtml(item.articleNo)}</span> &bull; ${escapeHtml(item.brand)}
+              <span class="font-mono text-brand">${escapeHtml(item.articleNo)}</span> &bull; ${escapeHtml(item.brand)}
             </div>
             <div class="text-xs text-slate-500">
               ${escapeHtml(item.description || 'Footwear')} ${item.size ? `(Size: ${escapeHtml(item.size)})` : ''}
@@ -1551,7 +1429,7 @@ service cloud.firestore {
           </div>
           <div class="text-right shrink-0">
             <div class="text-sm font-bold text-slate-900">₹${Number(item.price).toFixed(2)}</div>
-            <div class="text-[11px] ${item.stock > 0 ? 'text-emerald-600' : 'text-rose-600 font-semibold'}">
+            <div class="text-[11px] ${item.stock > 0 ? 'text-emerald-600' : 'text-brand font-semibold'}">
               ${item.stock > 0 ? `${item.stock} in stock` : 'Out of stock'}
             </div>
           </div>
@@ -1587,12 +1465,12 @@ service cloud.firestore {
       if (!container) return;
       const topItems = inventory.slice(0, 6);
       if (topItems.length === 0) {
-        container.innerHTML = `<span class="text-xs text-slate-400">Add items in Inventory tab first.</span>`;
+        container.innerHTML = `<span class="text-xs text-slate-400">No items available.</span>`;
         return;
       }
       container.innerHTML = topItems.map(item => `
-        <button type="button" onclick="addItemToCart('${item.id}')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-sage hover:text-white text-slate-700 text-xs font-medium transition-colors border border-stone-200/80">
-          <span class="font-mono font-bold">${escapeHtml(item.articleNo)}</span> · ${escapeHtml(item.brand)} (₹${item.price})
+        <button type="button" onclick="addItemToCart('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-50/70 hover:bg-brand hover:text-white text-slate-700 text-xs font-medium transition-colors border border-red-100 cursor-pointer">
+          <span class="font-mono font-bold text-brand group-hover:text-white">${escapeHtml(item.articleNo)}</span> · ${escapeHtml(item.brand)} (₹${item.price})
         </button>
       `).join('');
     }
@@ -1643,6 +1521,7 @@ service cloud.firestore {
     };
 
     window.updateCartPrice = function(index, newPriceVal) {
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
       const parsed = parseFloat(newPriceVal);
       if (!isNaN(parsed) && parsed >= 0) {
         currentCart[index].price = parsed;
@@ -1681,34 +1560,34 @@ service cloud.firestore {
       emptyState.classList.add('hidden');
       let totalQty = 0;
       let grandTotal = 0;
-      const isAdmin = currentUser?.role === 'Admin';
+      const canEditPrice = currentUser?.role === 'Admin' && !currentUser?.billOnly;
 
       tbody.innerHTML = currentCart.map((item, idx) => {
         const lineTotal = item.qty * item.price;
         totalQty += item.qty;
         grandTotal += lineTotal;
 
-        const priceCell = isAdmin
-          ? `<input type="number" step="0.01" min="0" value="${item.price}" onchange="updateCartPrice(${idx}, this.value)" class="w-24 text-right px-2 py-1 rounded-lg border border-stone-200 focus:border-sage outline-none font-mono text-sm">`
+        const priceCell = canEditPrice
+          ? `<input type="number" step="0.01" min="0" value="${item.price}" onchange="updateCartPrice(${idx}, this.value)" class="w-24 text-right px-2 py-1 rounded-lg border border-red-100 focus:border-brand outline-none font-mono text-sm">`
           : `<span class="font-mono text-sm text-slate-800">${Number(item.price).toFixed(2)}</span>`;
 
         return `
           <tr>
             <td class="py-2.5 pr-2">
-              <div class="font-semibold text-slate-800">${escapeHtml(item.brand)} <span class="font-mono text-xs text-sage">(${escapeHtml(item.articleNo)})</span></div>
+              <div class="font-semibold text-slate-800">${escapeHtml(item.brand)} <span class="font-mono text-xs text-brand">(${escapeHtml(item.articleNo)})</span></div>
               ${item.size ? `<div class="text-[11px] text-slate-400">Size: ${escapeHtml(item.size)}</div>` : ''}
             </td>
             <td class="py-2.5 px-2">
               <div class="flex items-center justify-center gap-1">
-                <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold flex items-center justify-center">-</button>
+                <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-brand font-bold flex items-center justify-center cursor-pointer">-</button>
                 <span class="w-7 text-center font-semibold text-slate-800">${item.qty}</span>
-                <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold flex items-center justify-center">+</button>
+                <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-brand font-bold flex items-center justify-center cursor-pointer">+</button>
               </div>
             </td>
             <td class="py-2.5 px-2 text-right">${priceCell}</td>
             <td class="py-2.5 pl-2 text-right font-bold text-slate-900">₹${lineTotal.toFixed(2)}</td>
             <td class="py-2.5 pl-2 text-center">
-              <button type="button" onclick="removeCartItem(${idx})" class="text-rose-500 hover:text-rose-700 p-1" title="Remove">
+              <button type="button" onclick="removeCartItem(${idx})" class="text-brand hover:text-brand-darker p-1 cursor-pointer" title="Remove">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </td>
@@ -1725,7 +1604,7 @@ service cloud.firestore {
     // =========================================================
     window.setPaperWidth = function(width, persist = true) {
       settings.paperWidth = width;
-      if (persist && (!isCloudConnected || currentUser?.isDemo)) {
+      if (persist) {
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
       }
 
@@ -1737,13 +1616,13 @@ service cloud.firestore {
       if (width === '80mm') {
         previewEl.classList.remove('receipt-58mm');
         previewEl.classList.add('receipt-80mm');
-        btn80.className = 'px-2.5 py-1 rounded-md transition-colors bg-sage text-white';
-        btn58.className = 'px-2.5 py-1 rounded-md transition-colors text-slate-600 hover:text-slate-900';
+        btn80.className = 'px-2.5 py-1 rounded-md transition-colors bg-brand text-white cursor-pointer';
+        btn58.className = 'px-2.5 py-1 rounded-md transition-colors text-slate-600 hover:text-brand cursor-pointer';
       } else {
         previewEl.classList.remove('receipt-80mm');
         previewEl.classList.add('receipt-58mm');
-        btn58.className = 'px-2.5 py-1 rounded-md transition-colors bg-sage text-white';
-        btn80.className = 'px-2.5 py-1 rounded-md transition-colors text-slate-600 hover:text-slate-900';
+        btn58.className = 'px-2.5 py-1 rounded-md transition-colors bg-brand text-white cursor-pointer';
+        btn80.className = 'px-2.5 py-1 rounded-md transition-colors text-slate-600 hover:text-brand cursor-pointer';
       }
     };
 
@@ -1856,7 +1735,7 @@ service cloud.firestore {
 
     window.finalizeAndPrintBill = async function() {
       if (currentCart.length === 0) {
-        showToast('Please add at least one footwear item before printing.', 'error');
+        showToast('Please select and add at least one item before printing.', 'error');
         return;
       }
 
@@ -1875,14 +1754,14 @@ service cloud.firestore {
         grandTotal
       };
 
-      // 1. Deduct stock ONLY in Inventory (No Sales Document is saved!)
+      // Deduct stock in inventory (Zero sales record stored)
       for (const soldItem of ephemeralSlip.items) {
         const invItem = inventory.find(i => i.id === soldItem.inventoryId);
         if (invItem) {
           const updatedStock = Math.max(0, Number(invItem.stock) - Number(soldItem.qty));
           invItem.stock = updatedStock;
 
-          if (isCloudConnected && !currentUser.isDemo && db) {
+          if (isCloudConnected && db && !currentUser?.billOnly && auth?.currentUser) {
             try {
               await updateDoc(doc(db, 'inventory', invItem.id), {
                 stock: updatedStock,
@@ -1895,61 +1774,26 @@ service cloud.firestore {
           }
         }
       }
-      persistInventoryLocalIfDemo();
+      persistInventoryLocal();
 
-      // 2. Increment local slip counter
       nextBillCounter += 1;
       localStorage.setItem(STORAGE_KEYS.NEXT_BILL_NO, String(nextBillCounter));
 
-      // 3. Print Thermal Slip directly (ephemeral — zero sales history persisted)
       const printArea = document.getElementById('print-area');
       const widthClass = settings.paperWidth === '80mm' ? 'receipt-80mm' : 'receipt-58mm';
       printArea.innerHTML = `<div class="receipt-paper ${widthClass}">${buildReceiptHTML(ephemeralSlip)}</div>`;
       window.print();
 
-      // 4. Reset cart immediately for next customer
       clearCart();
       refreshAllUI();
-      showToast(`Printed Slip ${ephemeralSlip.billNo} & updated inventory stock (0 sales stored).`, 'success');
+      showToast(`Printed Bill ${ephemeralSlip.billNo} (0 sales stored).`, 'success');
     };
 
     // =========================================================
-    // SETTINGS, FREE HOSTING CONFIG & BACKUP (ADMIN ONLY)
+    // SETTINGS & BACKUP (ADMIN ONLY)
     // =========================================================
-    window.openHostingGuideModal = function() {
-      updateFirebaseStatusLabel(isCloudConnected, firebaseApp?.options?.projectId || '');
-      document.getElementById('hosting-guide-modal').classList.remove('hidden');
-    };
-
-    window.closeHostingGuideModal = function() {
-      document.getElementById('hosting-guide-modal').classList.add('hidden');
-    };
-
-    window.saveCustomFirebaseConfig = async function() {
-      const raw = document.getElementById('firebase-config-input').value.trim();
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) {
-          throw new Error('Missing apiKey or projectId');
-        }
-        localStorage.setItem(STORAGE_KEYS.FIREBASE_CFG, JSON.stringify(parsed));
-        showToast('Firebase config saved! Connecting...', 'success');
-        await initFirebaseIfConfigured();
-        closeHostingGuideModal();
-      } catch (err) {
-        showToast('Please paste valid JSON firebaseConfig object.', 'error');
-      }
-    };
-
-    window.clearCustomFirebaseConfig = function() {
-      localStorage.removeItem(STORAGE_KEYS.FIREBASE_CFG);
-      isCloudConnected = false;
-      updateFirebaseStatusLabel(false);
-      showToast('Disconnected cloud config. Using Local Demo Mode.', 'info');
-    };
-
     window.openSettingsModal = function() {
-      if (currentUser?.role !== 'Admin') return;
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
       document.getElementById('set-gstin').value = settings.gstin;
       document.getElementById('set-phone').value = settings.shopPhone;
       document.getElementById('set-paper').value = settings.paperWidth;
@@ -1962,17 +1806,16 @@ service cloud.firestore {
 
     window.saveShopSettings = async function(e) {
       e.preventDefault();
-      if (currentUser?.role !== 'Admin') return;
+      if (currentUser?.role !== 'Admin' || currentUser?.billOnly) return;
 
       settings.gstin = document.getElementById('set-gstin').value.trim().toUpperCase();
       settings.shopPhone = document.getElementById('set-phone').value.trim();
       settings.paperWidth = document.getElementById('set-paper').value;
 
-      if (isCloudConnected && !currentUser.isDemo && db) {
+      if (isCloudConnected && db) {
         await setDoc(doc(db, 'settings', 'store_config'), settings);
-      } else {
-        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
       }
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
 
       closeSettingsModal();
       refreshAllUI();
@@ -2008,19 +1851,21 @@ service cloud.firestore {
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data.inventory)) {
             inventory = data.inventory;
-            if (isCloudConnected && !currentUser.isDemo && db) {
+            if (isCloudConnected && db) {
               for (const item of inventory) {
                 await setDoc(doc(db, 'inventory', item.id), item);
               }
-            } else {
-              persistInventoryLocalIfDemo();
             }
+            persistInventoryLocal();
           }
           if (Array.isArray(data.authorizedStaff)) {
             authorizedStaff = data.authorizedStaff;
-            persistStaffLocalIfDemo();
+            persistStaffLocal();
           }
-          if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          if (data.settings) {
+            settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+          }
 
           closeSettingsModal();
           refreshAllUI();
@@ -2039,13 +1884,12 @@ service cloud.firestore {
         'This will load 6 sample footwear articles into your inventory. Continue?',
         async () => {
           inventory = JSON.parse(JSON.stringify(SAMPLE_INVENTORY));
-          if (isCloudConnected && !currentUser.isDemo && db) {
+          if (isCloudConnected && db) {
             for (const item of inventory) {
               await setDoc(doc(db, 'inventory', item.id), item);
             }
-          } else {
-            persistInventoryLocalIfDemo();
           }
+          persistInventoryLocal();
           refreshAllUI();
           showToast('Sample inventory loaded.', 'success');
         }
@@ -2060,9 +1904,9 @@ service cloud.firestore {
       const toast = document.createElement('div');
 
       const colors = {
-        success: 'bg-sage text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-800 text-white'
+        success: 'bg-brand text-white',
+        error: 'bg-red-700 text-white',
+        info: 'bg-slate-900 text-white'
       };
 
       const icons = {
